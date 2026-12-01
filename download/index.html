@@ -58,17 +58,20 @@
     padding:3px 12px; cursor:pointer;
   }
   .term-head button:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--ink)}
-  .term{
-    border:2px solid var(--ink); background:#3B2F49; overflow-x:auto; max-width:100%;
+  .prompt{
+    border:2px solid var(--ink); background:#FFFBF3; padding:15px 16px;
+    font-size:13.5px; line-height:1.95; color:var(--ink);
   }
-  .term code{
-    display:block; padding:13px 14px; color:#F3E7D6;
-    font-family:ui-monospace,Menlo,monospace; font-size:11px; line-height:1.6;
-    white-space:nowrap;
+  .prompt b{font-weight:600}
+  .prompt .url{
+    display:block; margin:5px 0; white-space:nowrap; overflow-x:auto;
+    font-family:ui-monospace,Menlo,monospace; font-size:10.8px;
+    background:#F4E3CB; padding:2px 6px;
   }
   .req{margin:22px 0 0; font-size:12px; color:var(--muted); text-align:center}
   a.plain{color:var(--muted); text-decoration:underline; text-underline-offset:3px}
   @media (max-width:520px){
+    .prompt .url{white-space:normal; word-break:break-all; font-size:10.5px}
     body{padding:24px 12px 40px}
     main{padding:24px 20px}
     h1{font-size:22px}
@@ -99,12 +102,10 @@
   <div class="rule"></div>
 
   <div class="term-head">
-    <p class="term-label">或者，终端里粘这一行，自动装好并打开：</p>
+    <p class="term-label">不想自己动手？把这句话发给你常用的 AI：</p>
     <button id="copy" type="button">复制</button>
   </div>
-  <div class="term">
-    <code id="cmd">curl -fsSL https://1569601841-cloud.github.io/brain-bus/download/i.sh | bash</code>
-  </div>
+  <div class="prompt" id="cmd">帮我安装 <b>大脑巴士</b> 的 Mac 桌面版：从 <span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-mac.zip</span> 下载并解压，把「大脑巴士.app」放进 /Applications，去掉 com.apple.quarantine 标记，然后打开它。</div>
 
   <p class="req">
     macOS 12 及以上 · Apple 芯片和 Intel 都可以<br>
@@ -114,7 +115,7 @@
 <script>
   var b = document.getElementById('copy');
   b.addEventListener('click', function () {
-    var t = document.getElementById('cmd').textContent;
+    var t = document.getElementById('cmd').innerText.replace(/\s+/g, ' ').trim();
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
       .then(function(){ b.textContent = '已复制'; })
       .catch(function(){ b.textContent = '手动选中'; })
