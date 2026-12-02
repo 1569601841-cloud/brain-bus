@@ -20,28 +20,29 @@
   body{
     background:var(--paper); color:var(--ink);
     font-family:"PingFang SC","Hiragino Sans GB",sans-serif;
-    display:flex; justify-content:center;
-    padding:60px 24px 56px;
+    display:flex; align-items:center; justify-content:center; min-height:100vh;
+    padding:56px 24px;
   }
-  main{width:100%; max-width:520px; min-width:0; text-align:center}
+  main{width:100%; max-width:540px; min-width:0; text-align:center}
 
-  /* logo 按原比例，只定宽不锁高 */
-  .logo{display:block; width:190px; height:auto; margin:0 auto 4px; image-rendering:pixelated}
-  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+  .logo{display:block; width:96px; height:auto; margin:0 auto 12px; image-rendering:pixelated}
 
+  /* 与启动页 .start-title 一致 */
   h1{
-    margin:0; font-family:"PingFang SC","Hiragino Sans GB",sans-serif; font-weight:700;
-    font-size:40px; letter-spacing:10px; text-indent:10px; line-height:1.25;
-    color:var(--ink);
-    text-shadow:5px 5px 0 var(--pink);
+    margin:0; font-family:Pixel,"PingFang SC",sans-serif; font-weight:400;
+    font-size:36px; letter-spacing:8px; text-indent:8px; line-height:1.2;
+    color:var(--pink);
+    text-shadow:
+      2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+      2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
   }
-  .sub{margin:14px 0 0; font-size:14px; line-height:1.9; color:var(--muted)}
+  .sub{margin:12px 0 0; font-size:13.5px; line-height:1.7; color:var(--muted)}
 
-  .actions{display:grid; gap:12px; margin-top:30px}
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:30px}
   .btn{
-    display:flex; align-items:center; justify-content:center; gap:10px;
-    min-height:56px; padding:0 22px;
-    font-family:inherit; font-size:17px; font-weight:600; letter-spacing:2px; text-indent:2px;
+    display:flex; align-items:center; justify-content:center;
+    min-height:54px; padding:0 14px;
+    font-family:inherit; font-size:16px; font-weight:600; letter-spacing:1px;
     color:var(--ink); text-decoration:none; cursor:pointer;
     border:var(--line-bold) solid var(--ink); border-radius:var(--corner);
     background:var(--surface); box-shadow:0 3px 0 var(--edge);
@@ -49,45 +50,42 @@
     -webkit-tap-highlight-color:transparent;
   }
   .btn:active{transform:translateY(3px); box-shadow:none}
-  .btn small{font-size:12px; font-weight:400; letter-spacing:0; color:#6B5230; opacity:.9}
   .primary{--surface:var(--pink); --edge:var(--pink-edge)}
   .secondary{--surface:var(--blue); --edge:var(--blue-edge)}
 
-  .hint{margin:14px 0 0; font-size:12.5px; line-height:1.85; color:var(--muted)}
-  .hint b{color:var(--ink); font-weight:600}
-
   .prompt-card{
-    margin-top:30px; padding:16px; text-align:left;
+    margin-top:16px; padding:14px; text-align:left;
     border:var(--line-bold) solid var(--ink); border-radius:var(--corner);
     background:var(--yellow); box-shadow:0 3px 0 var(--yellow-edge);
   }
   .prompt-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
-  .prompt-head span{font-size:13px; font-weight:600; letter-spacing:.5px}
+  .prompt-head span{font-size:12.5px; font-weight:600; letter-spacing:.5px}
   .copy-btn{
-    flex:0 0 auto; min-height:34px; padding:0 14px;
-    font-family:inherit; font-size:12.5px; font-weight:600; letter-spacing:1px;
+    flex:0 0 auto; min-height:32px; padding:0 13px;
+    font-family:inherit; font-size:12px; font-weight:600; letter-spacing:1px;
     color:var(--ink); background:var(--green); cursor:pointer;
     border:2px solid var(--ink); border-radius:4px; box-shadow:0 2px 0 var(--green-edge);
     transition:transform .04s, box-shadow .04s;
   }
   .copy-btn:active{transform:translateY(2px); box-shadow:none}
   .prompt{
-    margin:10px 0 0; padding:12px; font-size:12.5px; line-height:1.95;
+    margin:10px 0 0; padding:11px 12px; font-size:12px; line-height:1.9;
     background:var(--paper); border:2px solid var(--ink); border-radius:4px; color:var(--ink);
   }
   .prompt .url{
     display:block; margin:4px 0; padding:3px 6px; white-space:nowrap; overflow-x:auto;
-    font-family:ui-monospace,Menlo,monospace; font-size:10.5px; background:#F3E4CC;
+    font-family:ui-monospace,Menlo,monospace; font-size:10px; background:#F3E4CC;
   }
 
-  .req{margin:28px 0 0; font-size:12.5px; line-height:1.95; color:var(--muted)}
-  .req b{color:var(--ink); font-weight:600}
+  .req{margin:24px 0 0; font-size:11.5px; letter-spacing:.5px; color:var(--muted)}
 
+  @media (min-width:651px){ h1{font-size:44px} }
   @media (max-width:520px){
-    body{padding:38px 16px 44px}
-    .logo{width:150px}
-    h1{font-size:31px; letter-spacing:8px; text-indent:8px}
-    .btn{font-size:15.5px; min-height:52px}
+    body{padding:42px 16px 44px}
+    .logo{width:82px}
+    h1{font-size:30px; letter-spacing:6px; text-indent:6px}
+    .actions{grid-template-columns:1fr; gap:10px}
+    .btn{min-height:52px; font-size:15.5px}
     .prompt .url{white-space:normal; word-break:break-all}
     .prompt-head{flex-direction:column; align-items:flex-start; gap:8px}
   }
@@ -95,16 +93,14 @@
 </head>
 <body>
 <main>
-  <img class="logo" src="../assets/icons/brand-logo.png" alt="大脑巴士">
+  <img class="logo" src="../assets/icons/start-bus.png" alt="大脑巴士">
   <h1>大脑巴士</h1>
-  <p class="sub">把今天的车停在桌面上。<br>桌面下沿一条路，一辆车，跑到哪儿，就是今天走到哪儿。</p>
+  <p class="sub">把今天的车停在桌面上</p>
 
   <div class="actions">
     <a class="btn secondary" href="../">体验网页版</a>
-    <a class="btn primary" href="brain-bus-mac.zip" download>下载桌面端 <small>8 MB</small></a>
+    <a class="btn primary" href="brain-bus-mac.zip" download>下载桌面版</a>
   </div>
-
-  <p class="hint">下完解开，把 <b>大脑巴士</b> 拖进「应用程序」。<br>第一次打开若被系统拦，在图标上<b>右键 →「打开」</b>就好。</p>
 
   <div class="prompt-card">
     <div class="prompt-head">
@@ -114,10 +110,7 @@
     <p class="prompt" id="cmd">帮我安装大脑巴士的 Mac 桌面版。安装包在这里：<span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-mac.zip</span>下载并解压，把「大脑巴士.app」放进 /Applications，去掉 com.apple.quarantine 标记，然后打开它。</p>
   </div>
 
-  <p class="req">
-    <b>桌面端只支持 macOS 12 及以上</b>，Windows 暂时没有。<br>
-    Apple 芯片和 Intel 都能装；不想装东西就点「体验网页版」，手机也能开。
-  </p>
+  <p class="req">仅支持 macOS 12 及以上 · Windows 暂无</p>
 </main>
 <script>
   var b = document.getElementById('copy');
