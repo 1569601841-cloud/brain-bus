@@ -3,113 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>大脑巴士 · Mac 桌面版</title>
+<title>大脑巴士 · 下载</title>
 <link rel="icon" href="../assets/icons/favicon.png">
 <style>
   @font-face{font-family:Pixel;src:url(../assets/pixel-a.woff2) format("woff2");font-display:swap}
   :root{
-    --ink:#4A3A5C; --muted:#705169; --paper:#FFF6E8; --paper-edge:#E8D2B8;
-    --yellow:#F8DCA8; --yellow-edge:#D9B779; --green:#A8DEC0; --green-edge:#79B297;
-    --line:3px solid var(--ink); --shadow:5px 5px 0 var(--ink);
+    --line-bold:3px; --corner:5px;
+    --ink:#4A3A5C; --muted:#705169; --paper:#FFF6E8;
+    --pink:#F8B4C8; --pink-edge:#D68CA3;
+    --blue:#B8DCEA; --blue-edge:#8FBCCE;
+    --green:#A8DEC0; --green-edge:#79B297;
+    --yellow:#F8DCA8; --yellow-edge:#D9B779;
   }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
-  body{min-height:100vh}
   body{
-    background:#F4E3CB;
-    background-image:radial-gradient(#E5CFB1 1px, transparent 1px);
-    background-size:12px 12px;
-    color:var(--ink);
+    background:var(--paper); color:var(--ink);
     font-family:"PingFang SC","Hiragino Sans GB",sans-serif;
-    padding:60px 20px 64px;
+    display:flex; justify-content:center;
+    padding:60px 24px 56px;
   }
-  main{
-    width:auto; max-width:600px; min-width:0; margin:0 auto;
-    background:var(--paper); border:var(--line); box-shadow:var(--shadow);
-    padding:34px 32px 30px;
-  }
-  .brand{display:flex; align-items:center; gap:12px}
-  .brand img{width:52px; height:52px; image-rendering:pixelated}
+  main{width:100%; max-width:520px; min-width:0; text-align:center}
+
+  /* logo 按原比例，只定宽不锁高 */
+  .logo{display:block; width:190px; height:auto; margin:0 auto 4px; image-rendering:pixelated}
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
   h1{
-    font-family:Pixel,"PingFang SC",sans-serif;
-    font-size:26px; line-height:1.25; margin:0; letter-spacing:1px;
+    margin:0; font-family:"PingFang SC","Hiragino Sans GB",sans-serif; font-weight:700;
+    font-size:40px; letter-spacing:10px; text-indent:10px; line-height:1.25;
+    color:var(--ink);
+    text-shadow:5px 5px 0 var(--pink);
   }
-  h1 small{display:block; font-family:"PingFang SC",sans-serif; font-size:12px; letter-spacing:2px; color:var(--muted); font-weight:400; margin-top:4px}
-  .lead{margin:22px 0 26px; font-size:15px; line-height:1.7; color:var(--ink)}
-  .lead span{color:var(--muted); font-size:13px}
+  .sub{margin:14px 0 0; font-size:14px; line-height:1.9; color:var(--muted)}
+
+  .actions{display:grid; gap:12px; margin-top:30px}
   .btn{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    width:100%; padding:16px 22px; text-decoration:none;
-    background:var(--yellow); color:var(--ink);
-    border:var(--line); box-shadow:4px 4px 0 var(--ink);
-    font-size:16px; font-weight:600; letter-spacing:.5px;
-    transition:transform .05s, box-shadow .05s;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    min-height:56px; padding:0 22px;
+    font-family:inherit; font-size:17px; font-weight:600; letter-spacing:2px; text-indent:2px;
+    color:var(--ink); text-decoration:none; cursor:pointer;
+    border:var(--line-bold) solid var(--ink); border-radius:var(--corner);
+    background:var(--surface); box-shadow:0 3px 0 var(--edge);
+    transition:transform .04s, box-shadow .04s;
+    -webkit-tap-highlight-color:transparent;
   }
-  .btn:active{transform:translate(4px,4px); box-shadow:0 0 0 var(--ink)}
-  .btn small{font-weight:400; font-size:12px; color:#6B5230}
-  .hint{margin:16px 0 0; font-size:13px; line-height:1.75; color:var(--muted)}
+  .btn:active{transform:translateY(3px); box-shadow:none}
+  .btn small{font-size:12px; font-weight:400; letter-spacing:0; color:#6B5230; opacity:.9}
+  .primary{--surface:var(--pink); --edge:var(--pink-edge)}
+  .secondary{--surface:var(--blue); --edge:var(--blue-edge)}
+
+  .hint{margin:14px 0 0; font-size:12.5px; line-height:1.85; color:var(--muted)}
   .hint b{color:var(--ink); font-weight:600}
-  .rule{height:0; border-top:2px dashed #D9C3A6; margin:26px 0 20px}
-  .term-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 8px}
-  .term-label{font-size:12px; letter-spacing:1px; color:var(--muted); margin:0}
-  .term-head button{
-    border:2px solid var(--ink); background:var(--green); box-shadow:2px 2px 0 var(--ink);
-    color:var(--ink); font-family:inherit; font-size:12px; font-weight:600;
-    padding:3px 12px; cursor:pointer;
+
+  .prompt-card{
+    margin-top:30px; padding:16px; text-align:left;
+    border:var(--line-bold) solid var(--ink); border-radius:var(--corner);
+    background:var(--yellow); box-shadow:0 3px 0 var(--yellow-edge);
   }
-  .term-head button:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--ink)}
+  .prompt-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .prompt-head span{font-size:13px; font-weight:600; letter-spacing:.5px}
+  .copy-btn{
+    flex:0 0 auto; min-height:34px; padding:0 14px;
+    font-family:inherit; font-size:12.5px; font-weight:600; letter-spacing:1px;
+    color:var(--ink); background:var(--green); cursor:pointer;
+    border:2px solid var(--ink); border-radius:4px; box-shadow:0 2px 0 var(--green-edge);
+    transition:transform .04s, box-shadow .04s;
+  }
+  .copy-btn:active{transform:translateY(2px); box-shadow:none}
   .prompt{
-    border:2px solid var(--ink); background:#FFFBF3; padding:15px 16px;
-    font-size:13.5px; line-height:1.95; color:var(--ink);
+    margin:10px 0 0; padding:12px; font-size:12.5px; line-height:1.95;
+    background:var(--paper); border:2px solid var(--ink); border-radius:4px; color:var(--ink);
   }
-  .prompt b{font-weight:600}
   .prompt .url{
-    display:block; margin:5px 0; white-space:nowrap; overflow-x:auto;
-    font-family:ui-monospace,Menlo,monospace; font-size:10.8px;
-    background:#F4E3CB; padding:2px 6px;
+    display:block; margin:4px 0; padding:3px 6px; white-space:nowrap; overflow-x:auto;
+    font-family:ui-monospace,Menlo,monospace; font-size:10.5px; background:#F3E4CC;
   }
-  .req{margin:22px 0 0; font-size:12px; color:var(--muted); text-align:center}
-  a.plain{color:var(--muted); text-decoration:underline; text-underline-offset:3px}
+
+  .req{margin:28px 0 0; font-size:12.5px; line-height:1.95; color:var(--muted)}
+  .req b{color:var(--ink); font-weight:600}
+
   @media (max-width:520px){
-    .prompt .url{white-space:normal; word-break:break-all; font-size:10.5px}
-    body{padding:24px 12px 40px}
-    main{padding:24px 20px}
-    h1{font-size:22px}
+    body{padding:38px 16px 44px}
+    .logo{width:150px}
+    h1{font-size:31px; letter-spacing:8px; text-indent:8px}
+    .btn{font-size:15.5px; min-height:52px}
+    .prompt .url{white-space:normal; word-break:break-all}
+    .prompt-head{flex-direction:column; align-items:flex-start; gap:8px}
   }
 </style>
 </head>
 <body>
 <main>
-  <div class="brand">
-    <img src="../assets/icons/brand-logo.png" alt="">
-    <h1>大脑巴士<small>MAC DESKTOP · 3.0</small></h1>
+  <img class="logo" src="../assets/icons/brand-logo.png" alt="大脑巴士">
+  <h1>大脑巴士</h1>
+  <p class="sub">把今天的车停在桌面上。<br>桌面下沿一条路，一辆车，跑到哪儿，就是今天走到哪儿。</p>
+
+  <div class="actions">
+    <a class="btn secondary" href="../">体验网页版</a>
+    <a class="btn primary" href="brain-bus-mac.zip" download>下载桌面端 <small>8 MB</small></a>
   </div>
 
-  <p class="lead">
-    把今天的车停在桌面上。<br>
-    <span>桌面下沿一条路，一辆车，跑到哪儿，就是今天走到哪儿。</span>
-  </p>
+  <p class="hint">下完解开，把 <b>大脑巴士</b> 拖进「应用程序」。<br>第一次打开若被系统拦，在图标上<b>右键 →「打开」</b>就好。</p>
 
-  <a class="btn" href="brain-bus-mac.zip" download>
-    <span>下载桌面版</span><small>8 MB</small>
-  </a>
-
-  <p class="hint">
-    下完解开，把 <b>大脑巴士</b> 拖进「应用程序」。<br>
-    第一次打开若被系统拦，在图标上<b>右键 →「打开」</b>就好。
-  </p>
-
-  <div class="rule"></div>
-
-  <div class="term-head">
-    <p class="term-label">不想自己动手？把这句话发给你常用的 AI：</p>
-    <button id="copy" type="button">复制</button>
+  <div class="prompt-card">
+    <div class="prompt-head">
+      <span>不想自己装？把这句话发给你常用的 AI</span>
+      <button class="copy-btn" id="copy" type="button">复制</button>
+    </div>
+    <p class="prompt" id="cmd">帮我安装大脑巴士的 Mac 桌面版。安装包在这里：<span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-mac.zip</span>下载并解压，把「大脑巴士.app」放进 /Applications，去掉 com.apple.quarantine 标记，然后打开它。</p>
   </div>
-  <div class="prompt" id="cmd">帮我安装 <b>大脑巴士</b> 的 Mac 桌面版：从 <span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-mac.zip</span> 下载并解压，把「大脑巴士.app」放进 /Applications，去掉 com.apple.quarantine 标记，然后打开它。</div>
 
   <p class="req">
-    macOS 12 及以上 · Apple 芯片和 Intel 都可以<br>
-    网页版在 <a class="plain" href="../">这里</a>
+    <b>桌面端只支持 macOS 12 及以上</b>，Windows 暂时没有。<br>
+    Apple 芯片和 Intel 都能装；不想装东西就点「体验网页版」，手机也能开。
   </p>
 </main>
 <script>
@@ -119,7 +126,7 @@
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
       .then(function(){ b.textContent = '已复制'; })
       .catch(function(){ b.textContent = '手动选中'; })
-      .then(function(){ setTimeout(function(){ b.textContent = '复制'; }, 1600); });
+      .then(function(){ setTimeout(function(){ b.textContent = '复制'; }, 1500); });
   });
 </script>
 </body>
