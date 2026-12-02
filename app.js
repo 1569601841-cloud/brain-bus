@@ -616,7 +616,8 @@ function run() {
     <div class="task-scroll" tabindex="0" role="region" aria-label="旅程任务">
       ${on ? group('onboard', '这一程的乘客') : ''}
       ${group('done', '已送达')}
-    </div>`;
+    </div>
+    <p class="run-note">* 桌面版的车跑在屏幕最下沿。程序坞放在底部会挡住它，挪到屏幕左侧或右侧就好。</p>`;
 }
 function me() {
   const d = state.day;
