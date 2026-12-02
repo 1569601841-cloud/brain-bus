@@ -377,7 +377,7 @@ footer {
 .hero-station .vehicle {
   display: grid;
   align-items: end;
-  height: 176px;
+  height: 132px;
   margin-block: 4px 11px;
 }
 .hero-station .vehicle-scroll, .hero-journey .vehicle-scroll { margin-bottom: var(--track-rise, 0px); }
