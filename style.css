@@ -1189,7 +1189,7 @@ form input::placeholder { color: var(--muted); }
   background: var(--surface);
   box-shadow: 0 var(--line-bold) var(--edge);
 }
-.review-head small { display: block; margin-top: 2px; }
+.review-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .review-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

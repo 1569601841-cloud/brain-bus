@@ -616,7 +616,7 @@ function reviewCard(d) {
   // 反馈完就收起来，别占着这一屏
   if (d.review) return '';
   return `<div class="review">
-    <div class="review-head"><h3>今天这趟，怎么样？</h3><small>选一个就好，只用来调你自己的座位数。</small></div>
+    <div class="review-head"><h3>今天这趟，怎么样？</h3><small>只调你自己的座位数</small></div>
     <div class="review-choices">
       ${['too', 'ok', 'more'].map(feel => `<button data-action="review" data-feel="${feel}">${FEEL_LABEL[feel]}</button>`).join('')}
     </div>
