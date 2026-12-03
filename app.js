@@ -78,28 +78,6 @@ function syncDay() {
   save();
   return true;
 }
-// 座位不够时问要不要加趟；加趟本身也是「今天还有余力」的行为信号
-function askExtend(task) {
-  const left = state.day.capacity - M.used(state.day);
-  if (!task || state.day.capacity >= 20) {
-    toast(left ? `今天还剩 ${left} 座，坐不下这组乘客。` : `今天的 ${state.day.capacity} 个座位已用完，这组乘客可以先留在站台。`);
-    return;
-  }
-  const dialog = $('action-dialog');
-  $('action-title').textContent = '座位不够了';
-  $('action-copy').textContent = `今天还剩 ${left} 座，「${task.title}」要 ${task.load} 位乘客。再接一程，可以多两个座位。`;
-  $('action-cancel').textContent = '先留在站台';
-  $('action-accept').textContent = '再接一程';
-  $('action-accept').onclick = () => {
-    dialog.close();
-    act('extra');
-    const now = state.day.capacity - M.used(state.day);
-    if (now >= task.load) act('board', {id: task.id});
-    else toast(`加了两个座位还差 ${task.load - now} 座，这组乘客先留在站台。`);
-  };
-  dialog.showModal();
-  $('action-cancel').focus();
-}
 function act(type, params = {}) {
   const rolledOver = syncDay();
   const {capacity, outfit} = state.day;
@@ -107,11 +85,7 @@ function act(type, params = {}) {
     M.action(state, type, type === 'assess' ? {capacity: draft, ratings} : params);
   } catch (error) {
     if (rolledOver) render();
-    if (type === 'board' && error.message === '今天的座位不够啦，可以换一组乘客，或再接一程') {
-      askExtend(state.day.tasks.find(t => t.id === params.id));
-    } else {
-      toast(error.message);
-    }
+    toast(error.message);
     if (typeof Sound !== 'undefined') Sound.play('error');
     return;
   }
@@ -630,6 +604,7 @@ function tasks() {
     <button class="primary" data-action="start">${squareIcon([678, 244, 113, 133])}<span>准备发车</span></button>
     <button id="wardrobe" class="tertiary">${squareIcon([935, 45, 155, 170])}<span>${state.day.outfit === 'bus' ? '换个载具' : '换回巴士'}</span></button>
   </div>
+  ${state.day.ended ? '<div class="notice">今天已收车。<button class="quiet" data-action="reopen">继续今天</button></div>' : ''}
   <div class="task-scroll" tabindex="0" role="region" aria-label="站台任务">
     ${group('onboard', '已上车')}
     ${group('waiting', '在等车')}
@@ -638,13 +613,8 @@ function tasks() {
 function reviewCard(d) {
   const active = M.used(d) + (d.baseDone || 0);
   if (!active) return '<p class="muted review-empty">今天没载客，这趟就不复盘了。</p>';
-  const next = M.suggest(d.ratings, state.calib);
-  if (d.review) {
-    return `<div class="review review-done">
-      <p>记下了：${FEEL_LABEL[d.review]}。明天状态一样，会给你 <b>${next} 座</b>。</p>
-      <button class="quiet" data-action="unreview">改一下</button>
-    </div>`;
-  }
+  // 反馈完就收起来，别占着这一屏
+  if (d.review) return '';
   return `<div class="review">
     <div class="review-head"><h3>今天这趟，怎么样？</h3><small>选一个就好，只用来调你自己的座位数。</small></div>
     <div class="review-choices">
@@ -657,7 +627,7 @@ function run() {
   const on = d.tasks.some(t => t.status === 'onboard');
   const waiting = d.tasks.filter(t => t.status === 'waiting').length;
   return `${hero(d.capacity, 'journey')}
-    ${d.ended ? `<div class="big-copy"><h2>今天就到这里，辛苦了。</h2><p class="muted">${waiting ? `还有 ${waiting} 件事留在站台，也没关系。` : '给自己留一点安静的时间。'}</p>${reviewCard(d)}<div class="actions actions-pair"><button data-page="tasks">返回站台</button><button class="primary" data-action="reopen">继续今天</button></div></div>`
+    ${d.ended ? `<div class="big-copy"><h2>今天就到这里，辛苦了。</h2><p class="muted">${waiting ? `还有 ${waiting} 件事留在站台，也没关系。` : '给自己留一点安静的时间。'}</p>${reviewCard(d)}</div>`
     : hasArrived(d) ? `<div class="notice"><h2>本趟乘客，平安到站。</h2><p>${waiting ? `站台还有 ${waiting} 件事，可以继续安排，也可以今天收车。` : '今天安排的乘客都已送达。'}</p></div>`
     : !on ? '<div class="big-copy"><h2>不着急，准备好了再出发。</h2></div>'
     : ''}

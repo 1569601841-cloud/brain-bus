@@ -3,7 +3,7 @@ const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMo
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const CALIB={min:0.45,max:1.6};
 // 自动结算的步长：加趟给一点，吃紧和用不满各扣一点
-const AUTO={extra:1.09,tight:0.92,idle:0.93,manual:0.3,maxLog:8};
+const AUTO={tight:0.92,idle:0.93,manual:0.3,maxLog:8};
 const BASE=c=>{const a=(c&&c.auto)||{};return{
   k:Number(c&&c.k)||1,n:Number(c&&c.n)||0,last:(c&&c.last)||null,dir:Number(c&&c.dir)||0,
   auto:{tight:Number(a.tight)||0,idle:Number(a.idle)||0,lastDate:a.lastDate||null},
@@ -26,7 +26,6 @@ function settle(s){
   if(d.review){a.tight=0;a.idle=0;return}
   const cap=Math.max(d.capacity,1),carried=used(d)+(d.baseLoad||0);
   const waitLoad=d.tasks.filter(t=>t.status==='waiting').reduce((n,t)=>n+t.load,0);
-  if(d.extended)nudge(c,now,'加了趟，还有余力',c.k*AUTO.extra);
   if(waitLoad>=Math.max(2,cap*0.35)){
     a.tight++;a.idle=0;
     if(a.tight>=2){nudge(c,now,'连着有事情留在站台',c.k*AUTO.tight);a.tight=0}
@@ -58,14 +57,13 @@ case 'assess':{
   break}
 case 'add':if(!p.title.trim())throw Error('给这件事起个名字吧');d.tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:p.title.trim(),load:p.load,urgency:p.urgency,status:'waiting'});break;
 case 'edit':if(!t||t.status!=='waiting')throw Error('请先让乘客回到站台再编辑');Object.assign(t,{title:p.title.trim(),load:p.load,urgency:p.urgency});break;
-case 'board':if(!d.assessed)throw Error('先评估今天的运力吧');if(!t||t.status!=='waiting')return;if(used(d)+t.load>d.capacity)throw Error('今天的座位不够啦，可以换一组乘客，或再接一程');t.status='onboard';break;
+case 'board':if(!d.assessed)throw Error('先评估今天的运力吧');if(!t||t.status!=='waiting')return;if(used(d)+t.load>d.capacity)throw Error('今天的座位不够啦，这组乘客先留在站台');t.status='onboard';break;
 case 'leave':if(t?.status==='onboard')t.status='waiting';break;
 case 'done':if(t?.status!=='onboard')return;t.status='done';if(!d.tasks.some(t=>t.status==='onboard'))d.driving=false;break;
 case 'undo':if(t?.status==='done')t.status='onboard';break;
 case 'delete':if(t?.status==='waiting')d.tasks=d.tasks.filter(x=>x.id!==t.id);break;
 case 'start':if(!d.tasks.some(t=>t.status==='onboard'))throw Error('先送一组乘客上车吧');if(!d.driving)d.trips++;d.driving=true;break;
 case 'pause':d.driving=false;break;
-case 'extra':if(d.capacity>=20)throw Error('今天已是 20 座，留一点余力给自己吧');d.capacity=Math.min(20,d.capacity+2);d.extended=true;break;
 // 收车复盘：强标签，调系数不动今天的安排；重选永远从当天开始时的系数重算
 case 'review':{if(!d.ended)throw Error('收车之后再复盘今天的感受吧');
 const base=baseOf(d.ratings);
