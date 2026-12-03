@@ -550,7 +550,7 @@ function assess() {
     </div>
     <button class="primary" data-action="assess">${state.day.assessed ? '更新今日运力' : '确认今日运力'} ${icon('play')}</button>
   </div>
-  <p class="calib">${state.calib.n ? `已按你 ${state.calib.n} 次收车复盘校准，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : state.calib.k !== 1 ? `已按最近几天的用车习惯微调，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : '第一次用，先按标准建议给座；之后看你怎么用，会自己调。'}</p>
+  ${(state.calib.n || state.calib.k !== 1) ? `<p class="calib">${state.calib.n ? `已按你 ${state.calib.n} 次收车复盘校准，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : `已按最近几天的用车习惯微调，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。`}</p>` : ''}
   ${hero(draft)}`;
 }
 const taskButtons = {
@@ -635,7 +635,7 @@ function run() {
       ${on ? group('onboard', '这一程的乘客') : ''}
       ${group('done', '已送达')}
     </div>
-    ${d.ended ? '' : '<p class="run-note">* 桌面版的车跑在屏幕最下沿。程序坞放在底部会挡住它，挪到屏幕左侧或右侧就好。</p>'}`;
+    `;
 }
 function me() {
   const d = state.day;
