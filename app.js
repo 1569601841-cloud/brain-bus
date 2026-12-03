@@ -1,10 +1,13 @@
 const $=id=>document.getElementById(id),M=BusModel,KEY='brain-bus-v3';let state;try{state=JSON.parse(localStorage.getItem(KEY));if(!state||state.version!==3||!Array.isArray(state.day.tasks))state=M.make()}catch{state=M.make()}
 // 老数据补齐：运力系数与收车复盘是后加的字段
-if(!state.calib)state.calib={k:1,n:0,last:null};
+const blankCalib = () => ({k:1,n:0,last:null,dir:0,auto:{tight:0,idle:0,lastDate:null},log:[]});
+if(!state.calib)state.calib=blankCalib();
+else{const c=state.calib;if(!c.auto)c.auto={tight:0,idle:0,lastDate:null};if(!Array.isArray(c.log))c.log=[];if(typeof c.dir!=='number')c.dir=0}
 if(!('review'in state.day))state.day.review=null;
 if(!('kBase'in state.day))state.day.kBase=null;
 const FEEL_LABEL={too:'任务太多了',ok:'刚刚好',more:'还能再多点'};
-M.rollover(state);
+// 跨天第一次打开就把结算落盘，别等下一次操作
+if (M.rollover(state)) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 let page='assess',draft=state.day.capacity,ratings=[...state.day.ratings],load=1,editId=null;
 const icons={brain:0,bus:1,station:2,drive:3,me:4,wardrobe:5,seat:6,person:7,sleep:8,energy:9,mood:10,speed:11,play:12,pause:13,check:14,warning:15,add:16,edit:17,back:18,close:19,settings:20,mute:21,pin:22,reset:23};
 const KIT_S = 0.3995, KIT_W = 1254 * KIT_S;
@@ -75,6 +78,28 @@ function syncDay() {
   save();
   return true;
 }
+// 座位不够时问要不要加趟；加趟本身也是「今天还有余力」的行为信号
+function askExtend(task) {
+  const left = state.day.capacity - M.used(state.day);
+  if (!task || state.day.capacity >= 20) {
+    toast(left ? `今天还剩 ${left} 座，坐不下这组乘客。` : `今天的 ${state.day.capacity} 个座位已用完，这组乘客可以先留在站台。`);
+    return;
+  }
+  const dialog = $('action-dialog');
+  $('action-title').textContent = '座位不够了';
+  $('action-copy').textContent = `今天还剩 ${left} 座，「${task.title}」要 ${task.load} 位乘客。再接一程，可以多两个座位。`;
+  $('action-cancel').textContent = '先留在站台';
+  $('action-accept').textContent = '再接一程';
+  $('action-accept').onclick = () => {
+    dialog.close();
+    act('extra');
+    const now = state.day.capacity - M.used(state.day);
+    if (now >= task.load) act('board', {id: task.id});
+    else toast(`加了两个座位还差 ${task.load - now} 座，这组乘客先留在站台。`);
+  };
+  dialog.showModal();
+  $('action-cancel').focus();
+}
 function act(type, params = {}) {
   const rolledOver = syncDay();
   const {capacity, outfit} = state.day;
@@ -83,8 +108,7 @@ function act(type, params = {}) {
   } catch (error) {
     if (rolledOver) render();
     if (type === 'board' && error.message === '今天的座位不够啦，可以换一组乘客，或再接一程') {
-      const remaining = state.day.capacity - M.used(state.day);
-      toast(remaining ? `今天还剩 ${remaining} 座，坐不下这一组乘客。` : `今天的 ${state.day.capacity} 个座位已用完，这组乘客可以先留在站台。`);
+      askExtend(state.day.tasks.find(t => t.id === params.id));
     } else {
       toast(error.message);
     }
@@ -552,7 +576,7 @@ function assess() {
     </div>
     <button class="primary" data-action="assess">${state.day.assessed ? '更新今日运力' : '确认今日运力'} ${icon('play')}</button>
   </div>
-  <p class="calib">${state.calib.n ? `已按你 ${state.calib.n} 次收车复盘校准，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : '第一次用，先按标准建议给座；收车后说一句感受，以后就更准。'}</p>
+  <p class="calib">${state.calib.n ? `已按你 ${state.calib.n} 次收车复盘校准，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : state.calib.k !== 1 ? `已按最近几天的用车习惯微调，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : '第一次用，先按标准建议给座；之后看你怎么用，会自己调。'}</p>
   ${state.day.ended ? '<div class="notice">今天已收车。<button class="quiet" data-action="reopen">继续今天</button></div>' : ''}
   ${hero(draft)}`;
 }
@@ -646,6 +670,11 @@ function run() {
 }
 function me() {
   const d = state.day;
+  const log = state.calib.log || [];
+  const last = log[log.length - 1];
+  const lastLine = last
+    ? `上次调整：${last.date.slice(5).replace('-', '/')} ${last.why}${last.delta ? `（${last.delta > 0 ? '+' : ''}${Math.round(last.delta * 100)}%）` : ''}`
+    : '';
   const history = Object.entries(state.history).sort(([a], [b]) => a.localeCompare(b));
   const totals = history.reduce((sum, [, record]) => ({
     load: sum.load + record.load,
@@ -682,7 +711,10 @@ function me() {
           aria-label="音乐音量" oninput="Sound.setMusicVolume(this.value)">
       </div>
       <div class="calib-row">
-        <p class="calib">运力系数 ${Math.round(state.calib.k * 100)}%${state.calib.n ? `，按 ${state.calib.n} 次收车复盘校准` : '，还是标准建议'}</p>
+        <div class="calib-copy">
+          <p class="calib">运力系数 ${Math.round(state.calib.k * 100)}%${state.calib.n ? `，按 ${state.calib.n} 次收车复盘校准` : state.calib.k !== 1 ? '，按最近几天的用车习惯调过' : '，还是标准建议'}</p>
+          ${lastLine ? `<p class="calib">${lastLine}</p>` : ''}
+        </div>
         <button class="quiet" data-action="reset-calib">恢复标准</button>
       </div>
     </section>`;

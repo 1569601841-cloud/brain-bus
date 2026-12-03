@@ -1178,6 +1178,7 @@ form input::placeholder { color: var(--muted); }
   border-top: 2px dashed var(--paper-edge);
 }
 .calib-row .calib { flex: 1; }
+.calib-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .review {
   --surface: var(--yellow);
   --edge: var(--yellow-edge);
