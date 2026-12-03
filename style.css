@@ -1160,3 +1160,55 @@ form input::placeholder { color: var(--muted); }
   .start-copy { line-height: 2; }
   .start-button { min-width: 210px; height: 60px; }
 }
+
+/* 收车复盘：一句话评价，只用来校准「状态 → 座位数」的个人系数 */
+.calib {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.calib-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--paper-edge);
+}
+.calib-row .calib { flex: 1; }
+.review {
+  --surface: var(--yellow);
+  --edge: var(--yellow-edge);
+  margin-top: 12px;
+  padding: 10px;
+  border: var(--stroke);
+  border-radius: var(--corner);
+  background: var(--surface);
+  box-shadow: 0 var(--line-bold) var(--edge);
+}
+.review-head small { display: block; margin-top: 2px; }
+.review-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.review-choices button {
+  padding: 4px 2px;
+  font-size: var(--fs-sm);
+}
+.review-done { display: flex; align-items: center; gap: 8px; }
+.review-done p { flex: 1; }
+.review-done button { flex: none; }
+.review-empty { margin-top: 10px; }
+/* 个人页多了运力系数一行，矮屏时允许内部滚动，不再硬挤 */
+.page-me {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lavender-edge) var(--paper);
+  padding-bottom: 4px;
+}

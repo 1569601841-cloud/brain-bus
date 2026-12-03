@@ -1,4 +1,10 @@
-const $=id=>document.getElementById(id),M=BusModel,KEY='brain-bus-v3';let state;try{state=JSON.parse(localStorage.getItem(KEY));if(!state||state.version!==3||!Array.isArray(state.day.tasks))state=M.make()}catch{state=M.make()}M.rollover(state);
+const $=id=>document.getElementById(id),M=BusModel,KEY='brain-bus-v3';let state;try{state=JSON.parse(localStorage.getItem(KEY));if(!state||state.version!==3||!Array.isArray(state.day.tasks))state=M.make()}catch{state=M.make()}
+// 老数据补齐：运力系数与收车复盘是后加的字段
+if(!state.calib)state.calib={k:1,n:0,last:null};
+if(!('review'in state.day))state.day.review=null;
+if(!('kBase'in state.day))state.day.kBase=null;
+const FEEL_LABEL={too:'任务太多了',ok:'刚刚好',more:'还能再多点'};
+M.rollover(state);
 let page='assess',draft=state.day.capacity,ratings=[...state.day.ratings],load=1,editId=null;
 const icons={brain:0,bus:1,station:2,drive:3,me:4,wardrobe:5,seat:6,person:7,sleep:8,energy:9,mood:10,speed:11,play:12,pause:13,check:14,warning:15,add:16,edit:17,back:18,close:19,settings:20,mute:21,pin:22,reset:23};
 const KIT_S = 0.3995, KIT_W = 1254 * KIT_S;
@@ -87,7 +93,7 @@ function act(type, params = {}) {
   }
   if (typeof Sound !== 'undefined') {
     Sound.play({start: 'depart', end: 'end', done: 'done', board: 'board',
-      add: 'pop', edit: 'pop', assess: 'pop', reopen: 'board', reset: 'tap'}[type] || 'tap');
+      add: 'pop', edit: 'pop', assess: 'pop', review: 'pop', reopen: 'board', reset: 'tap'}[type] || 'tap');
   }
   if (type === 'assess' || type === 'add' || type === 'edit') page = 'tasks';
   if (type === 'start' || type === 'end') page = 'run';
@@ -96,6 +102,7 @@ function act(type, params = {}) {
     page = 'assess';
     syncAssessment();
   }
+  if (type === 'reset-calib') syncAssessment();
   if (type === 'add' || type === 'edit') $('task-dialog').close();
   state.day.outfit = displayedOutfit().id;
   save();
@@ -545,6 +552,7 @@ function assess() {
     </div>
     <button class="primary" data-action="assess">${state.day.assessed ? '更新今日运力' : '确认今日运力'} ${icon('play')}</button>
   </div>
+  <p class="calib">${state.calib.n ? `已按你 ${state.calib.n} 次收车复盘校准，标准建议 ${M.suggest(state.day.ratings, {k: 1})} 座。` : '第一次用，先按标准建议给座；收车后说一句感受，以后就更准。'}</p>
   ${state.day.ended ? '<div class="notice">今天已收车。<button class="quiet" data-action="reopen">继续今天</button></div>' : ''}
   ${hero(draft)}`;
 }
@@ -603,12 +611,29 @@ function tasks() {
     ${group('waiting', '在等车')}
   </div>`;
 }
+function reviewCard(d) {
+  const active = M.used(d) + (d.baseDone || 0);
+  if (!active) return '<p class="muted review-empty">今天没载客，这趟就不复盘了。</p>';
+  const next = M.suggest(d.ratings, state.calib);
+  if (d.review) {
+    return `<div class="review review-done">
+      <p>记下了：${FEEL_LABEL[d.review]}。明天状态一样，会给你 <b>${next} 座</b>。</p>
+      <button class="quiet" data-action="unreview">改一下</button>
+    </div>`;
+  }
+  return `<div class="review">
+    <div class="review-head"><h3>今天这趟，怎么样？</h3><small>选一个就好，只用来调你自己的座位数。</small></div>
+    <div class="review-choices">
+      ${['too', 'ok', 'more'].map(feel => `<button data-action="review" data-feel="${feel}">${FEEL_LABEL[feel]}</button>`).join('')}
+    </div>
+  </div>`;
+}
 function run() {
   const d = state.day;
   const on = d.tasks.some(t => t.status === 'onboard');
   const waiting = d.tasks.filter(t => t.status === 'waiting').length;
   return `${hero(d.capacity, 'journey')}
-    ${d.ended ? `<div class="big-copy"><h2>今天就到这里，辛苦了。</h2><p class="muted">${waiting ? `还有 ${waiting} 件事留在站台，也没关系。` : '给自己留一点安静的时间。'}</p><div class="actions actions-pair"><button data-page="tasks">返回站台</button><button class="primary" data-action="reopen">继续今天</button></div></div>`
+    ${d.ended ? `<div class="big-copy"><h2>今天就到这里，辛苦了。</h2><p class="muted">${waiting ? `还有 ${waiting} 件事留在站台，也没关系。` : '给自己留一点安静的时间。'}</p>${reviewCard(d)}<div class="actions actions-pair"><button data-page="tasks">返回站台</button><button class="primary" data-action="reopen">继续今天</button></div></div>`
     : hasArrived(d) ? `<div class="notice"><h2>本趟乘客，平安到站。</h2><p>${waiting ? `站台还有 ${waiting} 件事，可以继续安排，也可以今天收车。` : '今天安排的乘客都已送达。'}</p></div>`
     : !on ? '<div class="big-copy"><h2>不着急，准备好了再出发。</h2></div>'
     : ''}
@@ -655,6 +680,10 @@ function me() {
         <input class="music-slider" type="range" min="0" max="100" step="5"
           value="${typeof Sound !== 'undefined' ? Sound.musicVolume : 60}"
           aria-label="音乐音量" oninput="Sound.setMusicVolume(this.value)">
+      </div>
+      <div class="calib-row">
+        <p class="calib">运力系数 ${Math.round(state.calib.k * 100)}%${state.calib.n ? `，按 ${state.calib.n} 次收车复盘校准` : '，还是标准建议'}</p>
+        <button class="quiet" data-action="reset-calib">恢复标准</button>
       </div>
     </section>`;
 }
@@ -744,7 +773,7 @@ for (const dialog of [$('action-dialog')]) {
 document.addEventListener('click', e => {
   const button = e.target.closest('button');
   if (!button) return;
-  const {page: targetPage, edit, load: targetLoad, outfit, action, id, step} = button.dataset;
+  const {page: targetPage, edit, load: targetLoad, outfit, action, id, step, feel} = button.dataset;
   if ('sound' in button.dataset) {
     if (typeof Sound !== 'undefined') Sound.toggle();
     render();
@@ -773,7 +802,7 @@ document.addEventListener('click', e => {
   }
   if (action) {
     // 防手抖连点：同一个动作 400ms 内只执行一次
-    const key = action + ':' + (id || '');
+    const key = action + ':' + (id || '') + (feel || '');
     const now = Date.now();
     if (act.lastKey === key && now - act.lastAt < 400) return;
     act.lastKey = key;
@@ -781,7 +810,7 @@ document.addEventListener('click', e => {
     const pending = state.day.tasks.some(t => t.status !== 'done');
     if (action === 'end' && !pending) { act('end'); render(); if (page === 'run') page = 'run'; return; }
     if (Object.hasOwn(actionCopy, action)) openActionDialog(action);
-    else act(action, {id});
+    else act(action, {id, feel});
   }
 });
 document.addEventListener('input', e => {
@@ -797,7 +826,7 @@ document.addEventListener('input', e => {
     draft = Number(value);
   } else {
     ratings[Number(dataset.rating)] = Number(value);
-    draft = Math.round(2 + ratings.reduce((a, b) => a + b, 0) / 300 * 18);
+    draft = M.suggest(ratings, state.calib);
   }
   refreshAssess();
 });
