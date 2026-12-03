@@ -23,7 +23,7 @@
     display:flex; align-items:center; justify-content:center; min-height:100vh;
     padding:56px 24px;
   }
-  main{width:100%; max-width:540px; min-width:0; text-align:center}
+  main{width:100%; max-width:620px; min-width:0; text-align:center}
 
   .logo{display:block; width:96px; height:auto; margin:0 auto 12px; image-rendering:pixelated}
 
@@ -40,8 +40,8 @@
 
   .actions{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:30px}
   .btn{
-    display:flex; align-items:center; justify-content:center;
-    min-height:54px; padding:0 14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:60px; padding:8px 14px;
     font-family:inherit; font-size:16px; font-weight:600; letter-spacing:1px;
     color:var(--ink); text-decoration:none; cursor:pointer;
     border:var(--line-bold) solid var(--ink); border-radius:var(--corner);
@@ -49,45 +49,51 @@
     transition:transform .04s, box-shadow .04s;
     -webkit-tap-highlight-color:transparent;
   }
+  .btn small{font-size:11px; font-weight:500; letter-spacing:.4px; opacity:.72}
   .btn:active{transform:translateY(3px); box-shadow:none}
   .primary{--surface:var(--pink); --edge:var(--pink-edge)}
   .secondary{--surface:var(--blue); --edge:var(--blue-edge)}
 
+  .weblink{margin:14px 0 0; font-size:12.5px; color:var(--muted)}
+  .weblink a{color:var(--ink); text-underline-offset:3px}
+
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px}
   .prompt-card{
-    margin-top:16px; padding:14px; text-align:left;
+    padding:12px; text-align:left;
     border:var(--line-bold) solid var(--ink); border-radius:var(--corner);
     background:var(--yellow); box-shadow:0 3px 0 var(--yellow-edge);
   }
-  .prompt-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
-  .prompt-head span{font-size:12.5px; font-weight:600; letter-spacing:.5px}
+  .prompt-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .prompt-head span{font-size:12px; font-weight:700; letter-spacing:.5px}
   .copy-btn{
-    flex:0 0 auto; min-height:32px; padding:0 13px;
-    font-family:inherit; font-size:12px; font-weight:600; letter-spacing:1px;
+    flex:0 0 auto; min-height:30px; padding:0 12px;
+    font-family:inherit; font-size:11.5px; font-weight:600; letter-spacing:1px;
     color:var(--ink); background:var(--green); cursor:pointer;
     border:2px solid var(--ink); border-radius:4px; box-shadow:0 2px 0 var(--green-edge);
     transition:transform .04s, box-shadow .04s;
   }
   .copy-btn:active{transform:translateY(2px); box-shadow:none}
+  .hint{margin:8px 0 0; font-size:11px; line-height:1.6; color:var(--muted)}
   .prompt{
-    margin:10px 0 0; padding:11px 12px; font-size:12px; line-height:1.9;
+    margin:8px 0 0; padding:9px 10px; font-size:11px; line-height:1.8;
     background:var(--paper); border:2px solid var(--ink); border-radius:4px; color:var(--ink);
   }
   .prompt .url{
     display:block; margin:4px 0; padding:3px 6px; white-space:nowrap; overflow-x:auto;
-    font-family:ui-monospace,Menlo,monospace; font-size:10px; background:#F3E4CC;
+    font-family:ui-monospace,Menlo,monospace; font-size:9.5px; background:#F3E4CC;
   }
 
   .req{margin:24px 0 0; font-size:11.5px; letter-spacing:.5px; color:var(--muted)}
 
   @media (min-width:651px){ h1{font-size:44px} }
-  @media (max-width:520px){
-    body{padding:42px 16px 44px}
+  @media (max-width:560px){
+    body{padding:40px 16px 44px}
     .logo{width:82px}
     h1{font-size:30px; letter-spacing:6px; text-indent:6px}
     .actions{grid-template-columns:1fr; gap:10px}
     .btn{min-height:52px; font-size:15.5px}
+    .cards{grid-template-columns:1fr}
     .prompt .url{white-space:normal; word-break:break-all}
-    .prompt-head{flex-direction:column; align-items:flex-start; gap:8px}
   }
 </style>
 </head>
@@ -98,28 +104,43 @@
   <p class="sub">今天的我，座位有限</p>
 
   <div class="actions">
-    <a class="btn secondary" href="../">体验网页版</a>
-    <a class="btn primary" href="brain-bus-mac.zip" download>下载桌面版</a>
+    <a class="btn primary" href="brain-bus-win.zip" download>下载 Windows 版<small>Win 10 / 11 · 解压即用</small></a>
+    <a class="btn secondary" href="brain-bus-mac.zip" download>下载 Mac 版<small>macOS 12 及以上</small></a>
   </div>
 
-  <div class="prompt-card">
-    <div class="prompt-head">
-      <span>不想自己装？把这句话发给你常用的AI agent</span>
-      <button class="copy-btn" id="copy" type="button">复制</button>
+  <p class="weblink"><a href="../">或者直接在浏览器里用网页版 →</a></p>
+
+  <div class="cards">
+    <div class="prompt-card">
+      <div class="prompt-head">
+        <span>不想自己装？交给 AI</span>
+        <button class="copy-btn" data-copy="cmd-win" type="button">复制</button>
+      </div>
+      <p class="hint">Windows：把这句话发给你常用的 AI</p>
+      <p class="prompt" id="cmd-win">帮我装大脑巴士的 Windows 桌面版。安装包在这里：<span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-win.zip</span>下载后解压到一个固定文件夹，双击 BrainBus.exe 运行。如果提示缺少 WebView2，先装微软官方的 WebView2 运行时。</p>
     </div>
-    <p class="prompt" id="cmd">帮我安装大脑巴士的 Mac 桌面版。安装包在这里：<span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-mac.zip</span>下载并解压，把「大脑巴士.app」放进 /Applications，去掉 com.apple.quarantine 标记，然后打开它。</p>
+
+    <div class="prompt-card">
+      <div class="prompt-head">
+        <span>不想自己装？交给 AI</span>
+        <button class="copy-btn" data-copy="cmd-mac" type="button">复制</button>
+      </div>
+      <p class="hint">Mac：把这句话发给你常用的 AI</p>
+      <p class="prompt" id="cmd-mac">帮我安装大脑巴士的 Mac 桌面版。安装包在这里：<span class="url">https://1569601841-cloud.github.io/brain-bus/download/brain-bus-mac.zip</span>下载并解压，把「大脑巴士.app」放进 /Applications，去掉 com.apple.quarantine 标记，然后打开它。</p>
+    </div>
   </div>
 
-  <p class="req">仅支持 macOS 12 及以上 · Windows 暂无 · 桌面版 <span id="ver">v3.4.10</span></p>
+  <p class="req">Windows 10 1903+ / Windows 11 · macOS 12+ · 桌面版 <span id="ver">v3.4.10</span></p>
 </main>
 <script>
-  var b = document.getElementById('copy');
-  b.addEventListener('click', function () {
-    var t = document.getElementById('cmd').innerText.replace(/\s+/g, ' ').trim();
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
-      .then(function(){ b.textContent = '已复制'; })
-      .catch(function(){ b.textContent = '手动选中'; })
-      .then(function(){ setTimeout(function(){ b.textContent = '复制'; }, 1500); });
+  document.querySelectorAll('.copy-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = document.getElementById(b.dataset.copy).innerText.replace(/\s+/g, ' ').trim();
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+        .then(function(){ b.textContent = '已复制'; })
+        .catch(function(){ b.textContent = '手动选中'; })
+        .then(function(){ setTimeout(function(){ b.textContent = '复制'; }, 1500); });
+    });
   });
 </script>
 </body>
