@@ -638,6 +638,12 @@ function run() {
     `;
 }
 function me() {
+  const up = updateInfo || {};
+  const updateLine = up.checking ? '正在检查…'
+    : up.latest ? `有新版 v${up.latest}`
+    : up.ok ? '已经是最新的'
+    : up.error ? '连不上下载页，稍后再试'
+    : '';
   const d = state.day;
   const log = state.calib.log || [];
   const last = log[log.length - 1];
@@ -686,8 +692,75 @@ function me() {
         </div>
         <button class="quiet" data-action="reset-calib">恢复标准</button>
       </div>
+      <div class="calib-row">
+        <div class="calib-copy">
+          <p class="calib">${APP_VERSION ? `桌面版 v${APP_VERSION}` : '网页版'}</p>
+          ${updateLine ? `<p class="calib">${updateLine}</p>` : ''}
+        </div>
+        <button class="quiet" data-check-update="${(updateInfo && updateInfo.latest) ? 'download' : 'check'}">${(updateInfo && updateInfo.latest) ? '去下载' : '检查更新'}</button>
+      </div>
     </section>`;
 }
+// ---- 检查更新 ----
+// 桌面版才带版本号；网页版打开就是最新的，直接提示刷新即可。
+const APP_VERSION = window.__BUS_VERSION || '';
+const UPDATE_PAGE = 'https://1569601841-cloud.github.io/brain-bus/download/';
+const VERSION_URL = UPDATE_PAGE + 'version.json';
+let updateInfo = null;
+
+function versionNewer(latest, current) {
+  const a = String(latest).split('.').map(n => parseInt(n, 10) || 0);
+  const b = String(current || '0').split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || 0, y = b[i] || 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
+function openExternal(url) {
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge) {
+      window.webkit.messageHandlers.bridge.postMessage({kind: 'openUrl', url});
+      return;
+    }
+  } catch (e) {}
+  window.open(url, '_blank');
+}
+
+async function checkUpdate(silent) {
+  if (!silent) {
+    updateInfo = {checking: true};
+    if (typeof page !== 'undefined' && page === 'me') render();
+  }
+  try {
+    const r = await fetch(VERSION_URL + '?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    const latest = String(d.version || '');
+    if (!latest) throw new Error('empty');
+    updateInfo = versionNewer(latest, APP_VERSION)
+      ? {latest, url: d.url || UPDATE_PAGE}
+      : {ok: true};
+  } catch (e) {
+    updateInfo = silent ? null : {error: true};
+  }
+  if (typeof page !== 'undefined' && page === 'me') render();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-check-update]');
+  if (!b) return;
+  if (b.dataset.checkUpdate === 'download') {
+    openExternal((updateInfo && updateInfo.url) || UPDATE_PAGE);
+    return;
+  }
+  checkUpdate(false);
+});
+
+// 桌面版启动后静默查一次，有新版才在「我的」里显示
+if (APP_VERSION) setTimeout(() => { checkUpdate(true); }, 6000);
+
 function render() {
   syncDay();
   nav();
