@@ -639,7 +639,8 @@ function run() {
 }
 function me() {
   const up = updateInfo || {};
-  const updateLine = up.checking ? '正在检查…'
+  const updateLine = up.web ? '刷新页面就是最新的'
+    : up.checking ? '正在检查…'
     : up.latest ? `有新版 v${up.latest}`
     : up.ok ? '已经是最新的'
     : up.error ? '连不上下载页，稍后再试'
@@ -729,6 +730,12 @@ function openExternal(url) {
 }
 
 async function checkUpdate(silent) {
+  if (!APP_VERSION) {
+    // 网页版没有安装版本可比较，刷新网页就是最新
+    updateInfo = {web: true};
+    if (typeof page !== 'undefined' && page === 'me') render();
+    return;
+  }
   if (!silent) {
     updateInfo = {checking: true};
     if (typeof page !== 'undefined' && page === 'me') render();
