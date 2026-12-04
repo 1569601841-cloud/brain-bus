@@ -1,5 +1,5 @@
 {
-  "version": "3.4.16",
+  "version": "3.4.17",
   "url": "https://1569601841-cloud.github.io/brain-bus/download/",
-  "note": "菜单精简：去掉连车一起穿透"
+  "note": "带子可沉到桌面最底层，沉过头会自动退回"
 }
